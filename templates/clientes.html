@@ -1,0 +1,190 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Clientes — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Clientes{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-5">
+    <div class="card p-4 shadow-sm h-100">
+      <h5 class="mb-2 text-primary">Cadastro de Clientes</h5>
+      <p class="text-muted small mb-3">
+        Registre os dados completos para oferecer um atendimento mais personalizado.
+      </p>
+      <form method="post" action="{{ url_for('add_cliente') }}">
+        <div class="row g-3 mb-2">
+          <div class="col-md-8">
+            <label class="form-label">Nome</label>
+            <input name="nome" class="form-control" required>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label">CPF</label>
+            <input name="cpf"
+                   class="form-control"
+                   placeholder="Apenas números"
+                   maxlength="11"
+                   required>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-2">
+          <div class="col-md-6">
+            <label class="form-label">Telefone</label>
+            <input name="telefone"
+                   class="form-control"
+                   placeholder="(99) 99999-9999"
+                   maxlength="15"
+                   required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">E-mail</label>
+            <input type="email"
+                   name="email"
+                   class="form-control"
+                   placeholder="exemplo@email.com"
+                   required>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-2">
+          <div class="col-md-6">
+            <label class="form-label">Data de Nascimento</label>
+            <input type="date" name="data_nascimento" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-2">
+          <div class="col-md-6">
+            <label class="form-label">Rua</label>
+            <input name="rua" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Número</label>
+            <input name="numero" class="form-control" required>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Bairro</label>
+            <input name="bairro" class="form-control" required>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Cidade</label>
+            <input name="cidade" class="form-control" required>
+          </div>
+        </div>
+
+        <button class="btn btn-primary w-100 mt-2">
+          <i class="bi bi-person-plus me-1"></i>
+          Cadastrar Cliente
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card p-4 shadow-sm">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+        <div>
+          <h5 class="mb-1">Clientes Cadastrados</h5>
+          <p class="text-muted small mb-0">Consulte, filtre e edite rapidamente os dados dos clientes.</p>
+        </div>
+        <div class="input-group input-group-sm" style="max-width:260px;">
+          <span class="input-group-text bg-transparent border-end-0">
+            <i class="bi bi-search text-muted"></i>
+          </span>
+          <input type="text"
+                 id="filtroClientes"
+                 class="form-control border-start-0"
+                 placeholder="Buscar por nome, CPF, telefone...">
+        </div>
+      </div>
+
+      {% if clientes %}
+      <div class="table-responsive table-sm">
+        <table class="table align-middle mb-0" id="tabelaClientes">
+          <thead class="table-light">
+            <tr>
+              <th>Nome</th>
+              <th>Contato</th>
+              <th>CPF</th>
+              <th>Nascimento</th>
+              <th>Endereço</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for c in clientes %}
+            <tr>
+              <td class="fw-semibold">{{ c.nome }}</td>
+              <td class="small">
+                <div>
+                  {% if c.telefone %}
+                    <i class="bi bi-telephone me-1"></i>{{ c.telefone }}
+                  {% else %}
+                    <span class="text-muted">Sem telefone</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted">
+                  {% if c.email %}
+                    <i class="bi bi-envelope me-1"></i>{{ c.email }}
+                  {% endif %}
+                </div>
+              </td>
+              <td class="small">{{ c.cpf or '-' }}</td>
+              <td class="small">
+                {% if c.data_nascimento %}
+                  {{ c.data_nascimento.strftime('%d/%m/%Y') }}
+                {% else %}
+                  <span class="text-muted">-</span>
+                {% endif %}
+              </td>
+              <td class="small text-muted">
+                {{ (c.rua or '-') ~ ', ' ~ (c.numero or '-') ~ ' — ' ~ (c.bairro or '-') ~ ' — ' ~ (c.cidade or '-') }}
+              </td>
+              <td class="text-end">
+                <div class="btn-group btn-group-sm" role="group">
+                  <a href="{{ url_for('editar_cliente', cliente_id=c.id) }}"
+                     class="btn btn-outline-primary">
+                    <i class="bi bi-pencil"></i> Editar
+                  </a>
+                  <a href="{{ url_for('historico_cliente', cliente_id=c.id) }}"
+                     class="btn btn-outline-secondary">
+                    <i class="bi bi-clock-history"></i> Histórico
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-center text-muted mb-0">Nenhum cliente cadastrado.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+  {{ super() }}
+  <script>
+    (function(){
+      const input = document.getElementById('filtroClientes');
+      const tabela = document.getElementById('tabelaClientes');
+      if(!input || !tabela) return;
+      input.addEventListener('input', () => {
+        const termo = input.value.toLowerCase();
+        const linhas = tabela.querySelectorAll('tbody tr');
+        linhas.forEach(tr => {
+          const texto = tr.innerText.toLowerCase();
+          tr.style.display = texto.includes(termo) ? '' : 'none';
+        });
+      });
+    })();
+  </script>
+{% endblock %}
+
+
+

@@ -1,0 +1,60 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Editar Fornecedor — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Editar Fornecedor{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-8 col-xl-7">
+    <div class="card p-4 shadow-sm">
+      <h5 class="section-title mb-3">Editar Fornecedor</h5>
+      <form method="post" action="{{ url_for('editar_fornecedor', fornecedor_id=fornecedor.id) }}">
+        <div class="row g-3 mb-3">
+          <div class="col-md-7">
+            <label class="form-label">Nome / Razão Social</label>
+            <input name="nome"
+                   class="form-control"
+                   value="{{ fornecedor.nome }}"
+                   required>
+          </div>
+          <div class="col-md-5">
+            <label class="form-label">CNPJ</label>
+            <input name="cnpj"
+                   class="form-control"
+                   value="{{ fornecedor.cnpj or '' }}"
+                   maxlength="16"
+                   required>
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">Telefone</label>
+            <input name="telefone"
+                   class="form-control"
+                   value="{{ fornecedor.telefone or '' }}"
+                   maxlength="15"
+                   required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">E-mail</label>
+            <input type="email"
+                   name="email"
+                   class="form-control"
+                   value="{{ fornecedor.email or '' }}"
+                   required>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-between mt-3">
+          <a href="{{ url_for('fornecedores') }}" class="btn btn-outline-secondary">Cancelar</a>
+          <button class="btn btn-primary">
+            <i class="bi bi-check2-circle me-1"></i> Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+

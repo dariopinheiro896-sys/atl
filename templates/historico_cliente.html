@@ -1,0 +1,89 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Histórico de Compras — {{ cliente.nome }}{% endblock %}
+{% block page_title %}Histórico de Compras{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-9 col-lg-10">
+    <!-- Card com dados do cliente -->
+    <div class="card p-4 shadow-sm mb-3">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-3">
+        <div>
+          <h5 class="mb-1">{{ cliente.nome }}</h5>
+          <p class="text-muted small mb-1">
+            {% if cliente.cpf %}CPF: {{ cliente.cpf }} • {% endif %}
+            {% if cliente.telefone %}Tel: {{ cliente.telefone }}{% endif %}
+          </p>
+          <p class="text-muted small mb-0">
+            {% if cliente.rua %}
+              {{ cliente.rua }}, {{ cliente.numero }} — {{ cliente.bairro }} — {{ cliente.cidade }}
+            {% else %}
+              Endereço não informado
+            {% endif %}
+          </p>
+        </div>
+        <div class="text-md-end">
+          <div class="small text-muted mb-1">Resumo do cliente</div>
+          <div class="fw-semibold">
+            {{ qtd_vendas }} compra{{ '' if qtd_vendas == 1 else 's' }} registrada{{ '' if qtd_vendas == 1 else 's' }}
+          </div>
+          <div class="fw-semibold text-primary">
+            Total em compras: R$ {{ '%.2f'|format(total_geral) }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card com tabela de vendas -->
+    <div class="card p-4 shadow-sm">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="mb-0">Compras realizadas</h6>
+        <a href="{{ url_for('clientes') }}" class="btn btn-sm btn-outline-secondary">
+          <i class="bi bi-arrow-left-short"></i> Voltar para clientes
+        </a>
+      </div>
+
+      {% if vendas %}
+      <div class="table-responsive table-sm">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Código</th>
+              <th>Data/Hora</th>
+              <th class="text-end">Itens</th>
+              <th class="text-end">Total (R$)</th>
+              <th class="text-end">Pagamento</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for v in vendas %}
+            <tr>
+              <td class="small">{{ v.codigo }}</td>
+              <td class="small">
+                {% if v.criado_em %}
+                  {{ v.criado_em.strftime('%d/%m/%Y %H:%M') }}
+                {% endif %}
+              </td>
+              <td class="small text-end">
+                {{ v.itens|length }}
+              </td>
+              <td class="small text-end">
+                {{ '%.2f'|format(v.total) }}
+              </td>
+              <td class="small text-end">
+                {{ v.pagamento }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-center text-muted mb-0">
+          Este cliente ainda não possui compras registradas.
+        </p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

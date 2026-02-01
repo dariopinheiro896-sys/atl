@@ -1,0 +1,239 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Controle de Caixa — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Controle de Caixa{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <!-- Coluna esquerda: status do caixa atual -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 p-4">
+      <h5 class="text-primary mb-3">Situação do Caixa</h5>
+
+      {% if caixa_aberto %}
+        <div class="alert alert-success mb-3">
+          <strong>Caixa aberto</strong> para {{ current_user.username|capitalize }}<br>
+          <small>
+            Aberto em: {{ caixa_aberto.aberto_em.strftime('%d/%m/%Y %H:%M') }}<br>
+            Valor inicial: R$ {{ '%.2f'|format(caixa_aberto.valor_inicial) }}
+          </small>
+        </div>
+
+        <h6 class="text-secondary">Resumo do Caixa Atual</h6>
+        <ul class="list-group mb-3">
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Saldo parcial (movimentações)</span>
+            <strong>R$ {{ '%.2f'|format(saldo_atual) }}</strong>
+          </li>
+          {% if valor_esperado_atual is not none %}
+          <li class="list-group-item d-flex justify-content-between">
+            <span>Valor esperado em caixa</span>
+            <strong>R$ {{ '%.2f'|format(valor_esperado_atual) }}</strong>
+          </li>
+          {% endif %}
+        </ul>
+
+        <form method="post" action="{{ url_for('fechar_caixa') }}" class="mt-2">
+          <div class="mb-2">
+            <label class="form-label">Valor em dinheiro no fechamento (conferência)</label>
+            <input type="number"
+                   step="0.01"
+                   name="valor_fechamento"
+                   class="form-control money-auto-select"
+                   value="0,00">
+          </div>
+          <button class="btn btn-danger w-100"
+                  onclick="return confirm('Confirmar fechamento do caixa?')">
+            Fechar Caixa
+          </button>
+        </form>
+      {% else %}
+        <div class="alert alert-warning mb-3">
+          Nenhum caixa aberto para {{ current_user.username|capitalize }}.
+        </div>
+
+        <h6 class="text-secondary">Abrir novo caixa</h6>
+        <form method="post" action="{{ url_for('abrir_caixa') }}">
+          <div class="mb-2">
+            <label class="form-label">Valor inicial em dinheiro</label>
+            <input type="number"
+                   step="0.01"
+                   name="valor_inicial"
+                   class="form-control money-auto-select"
+                   value="0,00">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Observação (opcional)</label>
+            <textarea name="observacao" class="form-control" rows="2"
+                      placeholder="Ex: Início do expediente, conferido com outro turno..."></textarea>
+          </div>
+          <button class="btn btn-success w-100">Abrir Caixa</button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Coluna direita: movimentos do caixa atual + resumo pagamentos + histórico -->
+  <div class="col-lg-6">
+    <div class="card shadow-sm border-0 p-4 mb-4">
+      <h5 class="text-primary mb-3">Movimentos do Caixa Atual</h5>
+      {% if caixa_aberto and movimentos_atual %}
+        <div class="table-responsive mb-3">
+          <table class="table table-sm align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Data/Hora</th>
+                <th>Tipo</th>
+                <th>Descrição</th>
+                <th class="text-end">Valor (R$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in movimentos_atual %}
+              <tr>
+                <td>{{ m.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                  {% if m.tipo == 'entrada' %}
+                    <span class="badge bg-success">Entrada</span>
+                  {% else %}
+                    <span class="badge bg-danger">Saída</span>
+                  {% endif %}
+                </td>
+                <td>{{ m.descricao }}</td>
+                <td class="text-end">
+                  {{ '%.2f'|format(m.valor) }}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if pagamentos_resumo %}
+        <hr>
+        <h6 class="text-secondary mb-2">Resumo por forma de pagamento (caixa atual)</h6>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Forma de pagamento</th>
+                <th class="text-end">Total (R$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for forma, total in pagamentos_resumo.items() %}
+                {% if total and total != 0 %}
+                <tr>
+                  <td>{{ forma|capitalize }}</td>
+                  <td class="text-end">R$ {{ '%.2f'|format(total) }}</td>
+                </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+      {% elif caixa_aberto %}
+        <p class="text-muted mb-0">Ainda não há movimentações vinculadas a este caixa.</p>
+      {% else %}
+        <p class="text-muted mb-0">Abra um caixa para visualizar as movimentações.</p>
+      {% endif %}
+    </div>
+
+    <div class="card shadow-sm border-0 p-4">
+      <h5 class="text-primary mb-3">Histórico de Caixas</h5>
+      {% if caixas %}
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Abertura</th>
+                <th>Fechamento</th>
+                <th>Status</th>
+                <th class="text-end">Valor Inicial</th>
+                <th class="text-end">Esperado (R$)</th>
+                <th class="text-end">Valor Fechamento</th>
+                <th class="text-end">Diferença (R$)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for c in caixas %}
+              {% set resumo = caixas_resumo.get(c.id) if caixas_resumo is defined else None %}
+              <tr>
+                <td>{{ c.aberto_em.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>
+                  {% if c.fechado_em %}
+                    {{ c.fechado_em.strftime('%d/%m/%Y %H:%M') }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+                <td>
+                  {% if c.status == 'aberto' %}
+                    <span class="badge bg-success">Aberto</span>
+                  {% else %}
+                    <span class="badge bg-secondary">Fechado</span>
+                  {% endif %}
+                </td>
+                <td class="text-end">R$ {{ '%.2f'|format(c.valor_inicial or 0) }}</td>
+
+                <td class="text-end">
+                  {% if resumo and resumo['esperado'] is not none %}
+                    R$ {{ '%.2f'|format(resumo['esperado']) }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+
+                <td class="text-end">
+                  {% if c.valor_fechamento is not none %}
+                    R$ {{ '%.2f'|format(c.valor_fechamento) }}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+
+                <td class="text-end">
+                  {% if resumo and resumo['diferenca'] is not none and c.valor_fechamento is not none %}
+                    {% if resumo['diferenca'] > 0 %}
+                      <span class="text-success">+R$ {{ '%.2f'|format(resumo['diferenca']) }}</span>
+                    {% elif resumo['diferenca'] < 0 %}
+                      <span class="text-danger">-R$ {{ '%.2f'|format(resumo['diferenca']|abs) }}</span>
+                    {% else %}
+                      <span class="text-muted">R$ 0,00</span>
+                    {% endif %}
+                  {% else %}
+                    —
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="text-muted mb-0">Nenhum caixa registrado ainda para este usuário.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+  // Selecionar / limpar valor padrão "0" ao focar nos campos de dinheiro do caixa
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.money-auto-select').forEach(function (input) {
+      input.addEventListener('focus', function () {
+        const v = input.value.trim();
+        if (v === '0' || v === '0.00' || v === '0,00' || v === '') {
+          input.select();
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}
+
+

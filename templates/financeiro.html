@@ -1,0 +1,46 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Financeiro — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Financeiro{% endblock %}
+{% block content %}
+<div class="card shadow-sm p-3 mb-4 text-center border-0" style="background:#f3e8ff;">
+  <h5 class="mb-1">Saldo Atual</h5>
+  <h3 class="text-success">R$ {{ '%.2f'|format(saldo) }}</h3>
+</div>
+
+{% if current_user.tipo == 'gerente' %}
+<div class="card p-4 shadow-sm mb-4">
+  <h5 class="text-secondary mb-3">Registrar Nova Movimentação</h5>
+  <form method="post" action="{{ url_for('add_financeiro') }}">
+    <div class="row g-3 mb-3">
+      <div class="col-md-3"><label class="form-label">Tipo</label>
+        <select name="tipo" class="form-select" required><option value="entrada">Entrada</option><option value="saida">Saída</option></select>
+      </div>
+      <div class="col-md-6"><label class="form-label">Descrição</label><input name="descricao" class="form-control" required></div>
+      <div class="col-md-3"><label class="form-label">Valor (R$)</label><input type="number" step="0.01" name="valor" class="form-control" required></div>
+    </div>
+    <button class="btn btn-primary w-100">Registrar Movimentação</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="card p-3 shadow-sm">
+  <h5 class="text-secondary mb-3">Histórico de Entradas e Saídas</h5>
+  {% if registros %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead class="table-light"><tr><th>Tipo</th><th>Descrição</th><th>Valor (R$)</th><th>Data/Hora</th></tr></thead>
+      <tbody>
+        {% for r in registros %}
+        <tr>
+          <td>{% if r.tipo == 'entrada' %}<span class="badge bg-success">Entrada</span>{% else %}<span class="badge bg-danger">Saída</span>{% endif %}</td>
+          <td>{{ r.descricao }}</td>
+          <td>{{ '%.2f'|format(r.valor) }}</td>
+          <td>{{ r.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}<p class="text-center text-muted mb-0">Nenhuma movimentação registrada.</p>{% endif %}
+</div>
+{% endblock %}

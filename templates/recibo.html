@@ -1,0 +1,293 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Cupom Fiscal — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Cupom Fiscal{% endblock %}
+
+{% block content %}
+
+<style>
+  .cupom-wrapper {
+    display: flex;
+    justify-content: center;
+  }
+
+  .cupom-container {
+    background: #fffbe6; /* amarelinho de papel térmico */
+    color: #222;
+    border: 1px solid #e0d8a8;
+    width: 320px;
+    padding: 10px 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .cupom-linha {
+    border-top: 1px dashed #000;
+    margin: 6px 0;
+  }
+
+  .cupom-center {
+    text-align: center;
+  }
+
+  .cupom-texto-menor {
+    font-size: 11px;
+  }
+
+  .cupom-bloco {
+    margin-bottom: 6px;
+  }
+
+  .cupom-label {
+    display: inline-block;
+    min-width: 80px;
+  }
+
+  .cupom-itens {
+    margin-top: 4px;
+    margin-bottom: 4px;
+  }
+
+  .cupom-itens-header,
+  .cupom-item-linha {
+    display: flex;
+    white-space: nowrap;
+  }
+
+  .cupom-col-cod { width: 45px; }
+  .cupom-col-desc { flex: 1; }
+  .cupom-col-qtd { width: 40px; text-align: right; }
+  .cupom-col-unit { width: 60px; text-align: right; }
+  .cupom-col-sub { width: 65px; text-align: right; }
+
+  .cupom-total-linha {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+  }
+
+  .cupom-total-label {
+    font-weight: bold;
+  }
+
+  .cupom-titulo {
+    margin: 4px 0;
+    font-weight: bold;
+    letter-spacing: 1px;
+  }
+
+  .cupom-actions {
+    margin-top: 16px;
+  }
+
+  /* ---- AJUSTES PARA IMPRESSORA TÉRMICA ---- */
+  @page {
+    /* para muitas impressoras 80mm, isso ajuda o navegador a não “quebrar” */
+    size: 80mm auto;
+    margin: 0;
+  }
+
+  @media print {
+    body {
+      margin: 0;
+      padding: 0;
+      background: #ffffff !important;
+    }
+
+    .page-header,
+    .sidebar,
+    .navbar,
+    .cupom-actions {
+      display: none !important;
+    }
+
+    .card {
+      box-shadow: none !important;
+      border: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+
+    .cupom-wrapper {
+      justify-content: flex-start;
+      margin: 0;
+    }
+
+    .cupom-container {
+      width: 100% !important;      /* ocupa toda a largura do rolo */
+      max-width: 100% !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 4px 4px 8px 4px;    /* menos padding pra caber bem */
+      margin: 0;
+    }
+  }
+</style>
+
+<div class="row justify-content-center">
+  <div class="col-lg-6 col-xl-5">
+    <div class="card p-3 shadow-sm">
+      <div class="cupom-wrapper">
+        <div class="cupom-container">
+          <!-- CABEÇALHO DA LOJA -->
+          <div class="cupom-center cupom-bloco">
+            <div>A.T.L PERFUMARIA</div>
+            <div>Rosário - MA</div>
+            <div class="cupom-texto-menor">CNPJ: 00.000.000/0000-00</div>
+            <div class="cupom-texto-menor">END: Rua Exemplo, 123 - Centro</div>
+          </div>
+
+          <div class="cupom-linha"></div>
+
+          <!-- DADOS GERAIS DA VENDA -->
+          <div class="cupom-bloco cupom-texto-menor">
+            <div>
+              <span class="cupom-label">DATA/HORA:</span>
+              {% if venda.criado_em %}
+                {{ venda.criado_em.strftime('%d/%m/%Y %H:%M:%S') }}
+              {% endif %}
+            </div>
+            <div>
+              <span class="cupom-label">CUPOM:</span> {{ venda.codigo }}
+            </div>
+            {% if venda.vendedor %}
+            <div>
+              <span class="cupom-label">VENDEDOR:</span> {{ venda.vendedor.username }}
+            </div>
+            {% endif %}
+          </div>
+
+          <div class="cupom-linha"></div>
+
+          <!-- DADOS DO CLIENTE -->
+          <div class="cupom-bloco cupom-texto-menor">
+            {% if cliente %}
+              <div>
+                <span class="cupom-label">CLIENTE:</span> {{ cliente.nome }}
+              </div>
+              {% if cliente.cpf %}
+              <div>
+                <span class="cupom-label">CPF:</span> {{ cliente.cpf }}
+              </div>
+              {% endif %}
+              {% if cliente.rua %}
+              <div>
+                <span class="cupom-label">END:</span>
+                {{ cliente.rua }}, {{ cliente.numero }}
+                - {{ cliente.bairro }} - {{ cliente.cidade }}
+              </div>
+              {% endif %}
+            {% else %}
+              <div>
+                <span class="cupom-label">CLIENTE:</span> CONSUMIDOR NÃO IDENTIFICADO
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="cupom-linha"></div>
+
+          <!-- TÍTULO CUPOM -->
+          <div class="cupom-center cupom-titulo">
+            CUPOM FISCAL
+          </div>
+
+          <!-- TABELA DE ITENS -->
+          <div class="cupom-itens cupom-texto-menor">
+            <div class="cupom-itens-header">
+              <span class="cupom-col-cod">CÓD</span>
+              <span class="cupom-col-desc">DESCRIÇÃO</span>
+              <span class="cupom-col-qtd">QTD</span>
+              <span class="cupom-col-unit">V.UNIT</span>
+              <span class="cupom-col-sub">V.TOTAL</span>
+            </div>
+            <div class="cupom-linha"></div>
+
+            {% for item in itens %}
+            <div class="cupom-item-linha">
+              <span class="cupom-col-cod">
+                {{ item.produto_id or '' }}
+              </span>
+              <span class="cupom-col-desc">
+                {{ item.produto_nome[:14] }}
+              </span>
+              <span class="cupom-col-qtd">
+                {{ '%.0f'|format(item.quantidade) }}
+              </span>
+              <span class="cupom-col-unit">
+                {{ '%.2f'|format(item.preco_unit) }}
+              </span>
+              <span class="cupom-col-sub">
+                {{ '%.2f'|format(item.subtotal) }}
+              </span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <div class="cupom-linha"></div>
+
+          <!-- TOTAIS -->
+          <div class="cupom-texto-menor">
+            {% if venda.desconto_percentual %}
+            <div class="cupom-total-linha">
+              <span>DESCONTO:</span>
+              <span>{{ '%.2f'|format(venda.desconto_percentual) }}%</span>
+            </div>
+            {% endif %}
+
+            <div class="cupom-total-linha">
+              <span class="cupom-total-label">TOTAL R$:</span>
+              <span>{{ '%.2f'|format(venda.total) }}</span>
+            </div>
+
+            {% if venda.valor_dado is not none %}
+            <div class="cupom-total-linha">
+              <span>VALOR PAGO:</span>
+              <span>{{ '%.2f'|format(venda.valor_dado) }}</span>
+            </div>
+            {% endif %}
+
+            {% if venda.troco is not none %}
+            <div class="cupom-total-linha">
+              <span>TROCO:</span>
+              <span>{{ '%.2f'|format(venda.troco) }}</span>
+            </div>
+            {% endif %}
+
+            <div class="cupom-total-linha">
+              <span>FORMA PGTO:</span>
+              <span>{{ venda.pagamento }}</span>
+            </div>
+          </div>
+
+          <div class="cupom-linha"></div>
+
+          <!-- RODAPÉ -->
+          <div class="cupom-center cupom-texto-menor cupom-bloco">
+            Obrigado pela preferência!
+            <br>
+            Volte sempre.
+          </div>
+        </div>
+      </div>
+
+      <!-- AÇÕES (não aparecem na impressão) -->
+      <div class="cupom-actions text-center mt-3">
+        <button type="button"
+                class="btn btn-primary btn-sm"
+                onclick="window.print()">
+          Imprimir cupom
+        </button>
+        <a href="{{ url_for('pdv') }}" class="btn btn-outline-secondary btn-sm ms-2">
+          Voltar ao PDV
+        </a>
+        <a href="{{ url_for('index') }}" class="btn btn-outline-secondary btn-sm ms-2">
+          Ir para o painel
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+

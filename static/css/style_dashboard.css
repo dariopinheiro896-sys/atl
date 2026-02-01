@@ -1,0 +1,501 @@
+:root{
+  --wine:#7a1f32;
+  --wine-soft:#b45c7e;
+  --rose:#f9d9e2;
+  --rose-soft:#fdeff4;
+  --beige:#f6efe6;
+  --ink:#2b1b26;
+}
+
+*,
+*::before,
+*::after{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  min-height:100vh;
+  font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",Arial,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(250,219,230,.95), transparent 55%),
+    radial-gradient(circle at bottom right, rgba(243,230,211,.9), transparent 55%),
+    #fdf7f2;
+}
+
+/* ====== LAYOUT GERAL ====== */
+
+.wrapper{
+  min-height:100vh;
+  padding:18px;
+  display:flex;
+  gap:18px;
+}
+
+.sidebar{
+  width:240px;
+  align-self:flex-start;
+  max-height:calc(100vh - 36px);
+  position:sticky;
+  top:18px;
+  border-radius:22px;
+  background:rgba(255,255,255,.85);
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+  box-shadow:0 18px 45px rgba(112,24,56,.18);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+.sidebar .brand{
+  display:flex;
+  align-items:center;
+  gap:.6rem;
+  padding:18px 18px 14px;
+  border-bottom:1px solid rgba(0,0,0,.04);
+}
+
+.sidebar .brand img{
+  height:30px;
+}
+
+.sidebar .brand-text{
+  font-weight:600;
+  letter-spacing:.12em;
+  font-size:.78rem;
+  text-transform:uppercase;
+  color:var(--wine);
+}
+
+.sidebar .menu{
+  list-style:none;
+  margin:0;
+  padding:12px 10px 16px;
+  flex:1;
+  overflow-y:auto;
+}
+
+.sidebar .menu li+li{
+  margin-top:4px;
+}
+
+.sidebar .menu a{
+  position:relative;
+  display:flex;
+  align-items:center;
+  gap:.7rem;
+  padding:9px 12px;
+  border-radius:999px;
+  font-size:.9rem;
+  color:var(--ink);
+  text-decoration:none;
+  transition:.18s ease;
+}
+
+/* ÍCONES MAIS BONITOS NA LATERAL */
+.sidebar .menu a i{
+  font-size:1.15rem;
+  width:30px;
+  height:30px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  background:transparent;
+  transition:.18s ease;
+}
+
+/* Hover: leve deslocamento do ícone e cor */
+.sidebar .menu a:hover{
+  background:var(--rose-soft);
+  color:var(--wine);
+}
+
+.sidebar .menu a:hover i{
+  transform:translateX(2px);
+}
+
+/* Ativo: bolinha atrás do ícone + destaque */
+.sidebar .menu a.active{
+  background:linear-gradient(135deg,var(--wine),var(--wine-soft));
+  color:#fff;
+  box-shadow:0 10px 30px rgba(122,31,50,.28);
+}
+
+.sidebar .menu a.active i{
+  background:rgba(255,255,255,.18);
+  box-shadow:0 0 0 1px rgba(255,255,255,.4);
+}
+
+/* Rodapé opcional da sidebar (se usar) */
+.sidebar-footer{
+  padding:10px 16px 14px;
+  border-top:1px solid rgba(0,0,0,.04);
+  font-size:.8rem;
+  color:rgba(0,0,0,.6);
+}
+
+.content{
+  flex:1;
+  border-radius:26px;
+  background:rgba(255,255,255,.96);
+  box-shadow:0 18px 45px rgba(73,16,37,.12);
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+/* ====== TOPO ====== */
+
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 24px 12px;
+  border-bottom:1px solid rgba(0,0,0,.04);
+}
+
+.page-heading{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+.page-heading h2{
+  font-size:1.15rem;
+  font-weight:600;
+  letter-spacing:.04em;
+  text-transform:uppercase;
+  margin:0;
+  color:var(--wine);
+}
+
+.page-heading span{
+  font-size:.8rem;
+  color:rgba(0,0,0,.6);
+}
+
+.topbar-right{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  font-size:.88rem;
+  color:rgba(0,0,0,.65);
+}
+
+.topbar-right .user-pill{
+  display:flex;
+  align-items:center;
+  gap:.45rem;
+  padding:6px 10px;
+  border-radius:999px;
+  background:var(--rose-soft);
+}
+
+.topbar-right .user-pill i{
+  color:var(--wine);
+}
+
+.menu-btn{
+  display:none;
+  border:0;
+  background:transparent;
+  padding:0;
+  margin-right:10px;
+}
+
+/* ====== CONTEÚDO ====== */
+
+.container-dash{
+  padding:22px 24px 26px;
+  width:100%;
+  max-width:1200px;
+  margin:0 auto;
+}
+
+.card{
+  border:1px solid rgba(0,0,0,.03);
+  border-radius:18px;
+  background:#fff;
+  box-shadow:0 14px 38px rgba(93,21,46,.08);
+}
+
+.card-metric{
+  background:linear-gradient(135deg,#ffffff, #fdf3f6);
+  border-radius:18px;
+  padding:16px 16px 14px;
+  border:0;
+  box-shadow:0 16px 40px rgba(122,31,50,.12);
+}
+
+.card-metric h6{
+  font-size:.8rem;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:rgba(0,0,0,.6);
+  margin-bottom:4px;
+}
+
+.card-metric .metric-main{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:1rem;
+}
+
+.card-metric .metric-main span.value{
+  font-size:1.35rem;
+  font-weight:700;
+  color:var(--wine);
+}
+
+.card-metric .metric-main .icon{
+  width:42px;
+  height:42px;
+  border-radius:999px;
+  display:grid;
+  place-items:center;
+  background:var(--rose);
+  color:#fff;
+}
+
+.card-metric .metric-sub{
+  margin-top:4px;
+  font-size:.78rem;
+  color:rgba(0,0,0,.55);
+}
+
+/* ====== BOTÕES & FORM ====== */
+
+.btn-primary{
+  background:linear-gradient(135deg,var(--wine),var(--wine-soft));
+  border-color:var(--wine);
+}
+
+.btn-primary:hover{
+  background:linear-gradient(135deg,var(--wine-soft),var(--wine));
+  border-color:var(--wine-600);
+}
+
+.btn-outline-primary{
+  border-color:var(--wine);
+  color:var(--wine);
+}
+
+.btn-outline-primary:hover{
+  background:var(--wine);
+  color:#fff;
+}
+
+.btn-success{
+  background:#16a34a;
+  border-color:#16a34a;
+}
+
+.form-control,
+.form-select{
+  border-radius:999px;
+  border-color:rgba(0,0,0,.08);
+  padding-inline:14px;
+}
+
+.form-control:focus,
+.form-select:focus{
+  border-color:var(--wine-soft);
+  box-shadow:0 0 0 .15rem rgba(122,31,50,.18);
+}
+
+/* Tabelas */
+
+.table thead.table-light{
+  background:var(--rose-soft);
+  border-bottom:1px solid rgba(0,0,0,.05);
+}
+
+.table tbody tr:hover{
+  background:#fff8fb;
+}
+
+/* Alerts */
+
+.alert{
+  border-radius:14px;
+  border:1px solid rgba(0,0,0,.02);
+}
+
+.alert-warning{
+  background:#fff7e6;
+}
+
+/* ====== LOGIN ====== */
+
+.login-body{
+  min-height:100vh;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:
+    radial-gradient(circle at top left, rgba(250,219,230,.95), transparent 55%),
+    radial-gradient(circle at bottom right, rgba(243,230,211,.9), transparent 55%),
+    #fdf7f2;
+}
+
+.login-shell{
+  width:100%;
+  max-width:980px;
+  display:grid;
+  grid-template-columns:minmax(0,1.1fr) minmax(0,0.9fr);
+  border-radius:28px;
+  overflow:hidden;
+  background:rgba(255,255,255,.9);
+  box-shadow:0 26px 70px rgba(92,22,47,.35);
+}
+
+.login-hero{
+  padding:32px 32px 28px;
+  background:radial-gradient(circle at top left,#f9d9e2,#7a1f32);
+  color:#fff;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+
+.login-hero-header{
+  display:flex;
+  align-items:center;
+  gap:.75rem;
+  margin-bottom:24px;
+}
+
+.login-hero-header img{
+  height:40px;
+}
+
+.login-hero-header h1{
+  font-size:1.35rem;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  margin:0;
+}
+
+.login-hero p{
+  font-size:.9rem;
+  max-width:260px;
+}
+
+.login-hero-footer{
+  font-size:.78rem;
+  opacity:.9;
+}
+
+.login-card{
+  padding:32px 34px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+
+.login-card h2{
+  font-size:1.1rem;
+  font-weight:600;
+  color:var(--wine);
+  margin-bottom:.4rem;
+}
+
+.login-card p{
+  font-size:.85rem;
+  color:rgba(0,0,0,.6);
+  margin-bottom:1.2rem;
+}
+
+/* ====== RESPONSIVO ====== */
+
+@media (max-width: 992px){
+  .wrapper{
+    padding:12px;
+  }
+  .sidebar{
+    position:fixed;
+    left:-260px;
+    top:0;
+    bottom:0;
+    max-height:none;
+    margin:0;
+    border-radius:0 20px 20px 0;
+  }
+  .sidebar.open{
+    left:0;
+  }
+  .content{
+    border-radius:18px;
+  }
+  .topbar{
+    padding-inline:16px;
+  }
+  .menu-btn{
+    display:inline-flex;
+  }
+}
+
+@media (max-width: 768px){
+  .login-shell{
+    max-width:430px;
+    grid-template-columns:1fr;
+  }
+  .login-hero{
+    display:none;
+  }
+  .login-card{
+    padding:26px 20px;
+  }
+}
+
+/* ====== PDV - layout balcão ====== */
+
+.pdv-layout .card{
+  border-radius:18px;
+}
+
+.bg-pdv-left{
+  background:var(--beige);
+}
+
+.bg-pdv-right{
+  background:#fff;
+}
+
+#tabelaVendas tbody tr td:last-child{
+  width:40px;
+  text-align:center;
+}
+
+@media (max-width: 991px){
+  .pdv-layout .card{
+    margin-bottom:1rem;
+  }
+}
+
+
+/* ====== GRÁFICOS DASHBOARD ====== */
+.chart-wrapper{
+  position:relative;
+  width:100%;
+  min-height:240px;
+  max-height:320px;
+}
+
+.chart-wrapper canvas{
+  width:100% !important;
+  height:100% !important;
+  display:block;
+}
+
+.chart-card{
+  border-radius:22px;
+  background:linear-gradient(135deg, rgba(246,239,230,0.92), rgba(249,217,226,0.96));
+  box-shadow:0 16px 40px rgba(73,16,37,0.12);
+  padding:1.4rem 1.6rem;
+}
+

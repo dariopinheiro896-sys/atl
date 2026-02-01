@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8">
+  <title>{% block title %}Dashboard{% endblock %} — A.T.L Perfumaria</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style_dashboard.css') }}">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="wrapper">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <img src="{{ url_for('static', filename='img/logo.png') }}" alt="A.T.L" style="height:28px;margin-right:8px;">
+      <span class="brand-text">A.T.L Perfumaria</span>
+    </div>
+    <ul class="menu">
+      <li>
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint=='index' %}active{% endif %}">
+          <i class="bi bi-grid-1x2-fill menu-icon"></i> Painel
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('pdv') }}" class="{% if request.endpoint=='pdv' %}active{% endif %}">
+          <i class="bi bi-bag-check-fill menu-icon"></i> PDV
+        </a>
+      </li>
+
+      <!-- Caixa -->
+      <li>
+        <a href="{{ url_for('caixa') }}" class="{% if request.endpoint=='caixa' %}active{% endif %}">
+          <i class="bi bi-safe2-fill menu-icon"></i> Caixa
+        </a>
+      </li>
+
+      <li>
+        <a href="{{ url_for('clientes') }}" class="{% if request.endpoint=='clientes' %}active{% endif %}">
+          <i class="bi bi-people-fill menu-icon"></i> Clientes
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('estoque') }}" class="{% if request.endpoint=='estoque' %}active{% endif %}">
+          <i class="bi bi-boxes menu-icon"></i> Estoque
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('fornecedores') }}" class="{% if request.endpoint=='fornecedores' %}active{% endif %}">
+          <i class="bi bi-truck-front-fill menu-icon"></i> Fornecedores
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('financeiro') }}" class="{% if request.endpoint=='financeiro' %}active{% endif %}">
+          <i class="bi bi-wallet2 menu-icon"></i> Financeiro
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('relatorios') }}" class="{% if request.endpoint=='relatorios' %}active{% endif %}">
+          <i class="bi bi-clipboard-data-fill menu-icon"></i> Relatórios
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('logout') }}">
+          <i class="bi bi-door-open-fill menu-icon"></i> Sair
+        </a>
+      </li>
+    </ul>
+  </aside>
+
+  <section class="content w-100">
+    <div class="topbar">
+      <button class="btn btn-light menu-btn" id="menuToggle"><i class="bi bi-list"></i></button>
+      <div class="title">{% block page_title %}Dashboard{% endblock %}</div>
+      <div class="user">
+        <i class="bi bi-person-circle"></i>
+        <span>{{ (current_user.username if current_user.is_authenticated else 'Usuário')|capitalize }}</span>
+      </div>
+    </div>
+
+    <div class="container-dash">
+      {% with msgs = get_flashed_messages(with_categories=true) %}
+        {% if msgs %}
+          {% for cat, msg in msgs %}
+            <div class="alert alert-{{ cat }} alert-dismissible fade show" role="alert">
+              {{ msg }}
+              <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  const btn = document.getElementById('menuToggle');
+  const sidebar = document.getElementById('sidebar');
+  if(btn){ btn.addEventListener('click', () => sidebar.classList.toggle('open')); }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
+
+
+

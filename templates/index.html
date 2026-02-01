@@ -1,0 +1,180 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Painel{% endblock %}
+{% block page_title %}Painel de Controle{% endblock %}
+{% block content %}
+
+{% if aniversariantes_hoje %}
+  <div class="alert alert-warning d-flex align-items-center mb-3" role="alert">
+    <i class="bi bi-gift me-2"></i>
+    <div>
+      <strong>Hoje é aniversário de:</strong>
+      {{ aniversariantes_hoje|map(attribute='nome')|join(', ') }}
+    </div>
+  </div>
+{% endif %}
+
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-3 col-md-6">
+    <div class="card-metric">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h6>Receitas (Mês)</h6>
+          <h3>R$ {{ '%.2f'|format(resumo_mes.total if resumo_mes else 0) }}</h3>
+        </div>
+        <div class="icon bg-verde"><i class="bi bi-currency-dollar"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="card-metric">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h6>Vendas (Hoje)</h6>
+          <h3>{{ resumo_dia.qtd if resumo_dia else 0 }}</h3>
+        </div>
+        <div class="icon bg-azul"><i class="bi bi-cart-check"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="card-metric">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h6>Produtos em Estoque</h6>
+          <h3>{{ total_produtos }}</h3>
+        </div>
+        <div class="icon bg-laranja"><i class="bi bi-box-seam"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-3 col-md-6">
+    <div class="card-metric">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <h6>Fornecedores</h6>
+          <h3>{{ total_fornecedores }}</h3>
+        </div>
+        <div class="icon bg-azul"><i class="bi bi-truck"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card p-3">
+      <h6 class="mb-3">Top 5 Produtos Mais Vendidos (mês)</h6>
+      <div class="chart-wrapper"><canvas id="chartTop"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card p-3">
+      <h6 class="mb-3">Últimas Vendas</h6>
+      {% if ultimas_vendas %}
+      <div class="table-responsive">
+        <table class="table table-sm align-middle">
+          <thead class="table-light">
+            <tr><th>Código</th><th>Cliente</th><th>Total</th><th>Data</th></tr>
+          </thead>
+          <tbody>
+            {% for v in ultimas_vendas %}
+            <tr>
+              <td>{{ v.codigo }}</td>
+              <td>{{ v.cliente.nome if v.cliente else '-' }}</td>
+              <td>R$ {{ '%.2f'|format(v.total) }}</td>
+              <td>{{ v.criado_em.strftime('%d/%m %H:%M') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="text-muted mb-0">Sem vendas recentes.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+(async function(){
+  try{
+    const resp = await fetch("{{ url_for('api_top_vendidos') }}?period=mes");
+    const data = await resp.json();
+    const canvas = document.getElementById('chartTop');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+
+    // Gradiente vertical suave nas barras
+    const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    gradient.addColorStop(0, 'rgba(122, 31, 50, 0.95)');
+    gradient.addColorStop(0.5, 'rgba(193, 90, 120, 0.85)');
+    gradient.addColorStop(1, 'rgba(255, 200, 221, 0.55)');
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: data.labels,
+        datasets: [{
+          label: 'Quantidade vendida',
+          data: data.values,
+          backgroundColor: gradient,
+          borderRadius: 14,
+          maxBarThickness: 42,
+          hoverBackgroundColor: 'rgba(122, 31, 50, 0.9)'
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+          padding: { top: 10, right: 16, bottom: 4, left: 8 }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: '#2b1b26',
+            titleColor: '#ffffff',
+            bodyColor: '#f9d9e2',
+            padding: 10,
+            cornerRadius: 12,
+            displayColors: false,
+            callbacks: {
+              label: function(ctx){
+                return ' ' + ctx.parsed.y + ' unidades vendidas';
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            grid: {
+              color: 'rgba(122, 31, 50, 0.08)',
+              borderDash: [4, 4]
+            },
+            ticks: {
+              color: 'rgba(0,0,0,0.65)',
+              font: { size: 11 }
+            }
+          },
+          y: {
+            beginAtZero: true,
+            grid: { display: false },
+            ticks: {
+              color: 'rgba(0,0,0,0.6)',
+              stepSize: 1
+            }
+          }
+        }
+      }
+    });
+  } catch(e){
+    console.error('Erro ao carregar gráfico do painel:', e);
+  }
+})();
+</script>
+{% endblock %}
+

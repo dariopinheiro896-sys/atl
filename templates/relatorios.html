@@ -1,0 +1,210 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Relatórios — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Relatórios{% endblock %}
+{% block content %}
+<div class="row text-center">
+  <div class="col-md-4 mb-3">
+    <div class="card shadow-sm p-3 border-0" style="background:#f5e1ff;">
+      <h5>Hoje</h5>
+      <p class="mb-1">Vendas: {{ resumo.dia.qtd }}</p>
+      <h6>Total: R$ {{ '%.2f'|format(resumo.dia.total) }}</h6>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card shadow-sm p-3 border-0" style="background:#e3d4ff;">
+      <h5>Semana</h5>
+      <p class="mb-1">Vendas: {{ resumo.semana.qtd }}</p>
+      <h6>Total: R$ {{ '%.2f'|format(resumo.semana.total) }}</h6>
+    </div>
+  </div>
+  <div class="col-md-4 mb-3">
+    <div class="card shadow-sm p-3 border-0" style="background:#d6c6ff;">
+      <h5>Mês</h5>
+      <p class="mb-1">Vendas: {{ resumo.mes.qtd }}</p>
+      <h6>Total: R$ {{ '%.2f'|format(resumo.mes.total) }}</h6>
+    </div>
+  </div>
+</div>
+
+<div class="card p-4 mt-4 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="text-primary mb-0">Top 5 Produtos Mais Vendidos</h5>
+    <select id="period" class="form-select" style="width:auto" onchange="loadChart()">
+      <option value="dia">Hoje</option>
+      <option value="semana">Esta Semana</option>
+      <option value="mes" selected>Este Mês</option>
+    </select>
+  </div>
+  <div class="chart-wrapper">
+    <canvas id="chart"></canvas>
+  </div>
+</div>
+
+<!-- NOVO: Desempenho por Vendedor -->
+<div class="card p-4 mt-4 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="text-primary mb-0">Desempenho por Vendedor</h5>
+    <span class="text-muted small">Resumo geral de vendas por usuário</span>
+  </div>
+
+  {% if vendedores_resumo and vendedores_resumo|length > 0 %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead class="table-light">
+          <tr>
+            <th>Vendedor</th>
+            <th>Qtd. Vendas</th>
+            <th>Total Vendido (R$)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for v in vendedores_resumo %}
+          <tr>
+            <td>{{ v.vendedor }}</td>
+            <td>{{ v.qtd }}</td>
+            <td>{{ '%.2f'|format(v.total or 0.0) }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="text-center text-muted mb-0">Ainda não há vendas registradas por vendedor.</p>
+  {% endif %}
+</div>
+
+<div class="card p-4 mt-4 shadow-sm">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5 class="text-primary mb-0">Vendas Recentes</h5>
+    <span class="text-muted small">Mostrando últimas {{ vendas|length }} vendas</span>
+  </div>
+  {% if vendas %}
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Data/Hora</th>
+          <th>Código</th>
+          <th>Cliente</th>
+          <th>Pagamento</th>
+          <th>Total (R$)</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in vendas %}
+        <tr>
+          <td>{{ v.criado_em.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td>{{ v.codigo }}</td>
+          <td>{{ v.cliente.nome if v.cliente else '—' }}</td>
+          <td>
+            {{ v.pagamento }}
+            {% if v.parcelas %} ({{ v.parcelas }}x){% endif %}
+          </td>
+          <td>{{ '%.2f'|format(v.total) }}</td>
+          <td>
+            <a href="{{ url_for('recibo', venda_id=v.id) }}" class="btn btn-sm btn-outline-primary">
+              Ver Nota Fiscal
+            </a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-center text-muted mb-0">Nenhuma venda registrada ainda.</p>
+  {% endif %}
+</div>
+
+<script>
+let chart;
+
+async function loadChart(){
+  const periodSelect = document.getElementById('period');
+  if (!periodSelect) return;
+  const period = periodSelect.value;
+
+  const response = await fetch(`/api/top_vendidos?period=${period}`);
+  const data = await response.json();
+
+  const canvas = document.getElementById('chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+  gradient.addColorStop(0, 'rgba(122, 31, 50, 0.95)');
+  gradient.addColorStop(1, 'rgba(249, 217, 226, 0.55)');
+
+  if(chart) chart.destroy();
+
+  chart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: data.labels,
+      datasets: [{
+        label: 'Quantidade vendida',
+        data: data.values,
+        backgroundColor: gradient,
+        borderRadius: 14,
+        maxBarThickness: 40,
+        hoverBackgroundColor: 'rgba(122, 31, 50, 0.9)'
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      responsive: true,
+      maintainAspectRatio: false,
+      layout: {
+        padding: { top: 8, right: 20, bottom: 8, left: 0 }
+      },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#2b1b26',
+          titleColor: '#ffffff',
+          bodyColor: '#f9d9e2',
+          padding: 10,
+          cornerRadius: 12,
+          displayColors: false,
+          callbacks: {
+            label: function(ctx){
+              return ' ' + ctx.parsed.x + ' unidades vendidas';
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          beginAtZero: true,
+          grid: {
+            color: 'rgba(122, 31, 50, 0.12)',
+            borderDash: [4, 4]
+          },
+          ticks: {
+            color: 'rgba(0,0,0,0.65)',
+            font: { size: 11 }
+          },
+          title: {
+            display: true,
+            text: 'Quantidade vendida',
+            color: 'rgba(0,0,0,0.7)',
+            font: { weight: '600' }
+          }
+        },
+        y: {
+          grid: { display: false },
+          ticks: {
+            color: 'rgba(0,0,0,0.7)',
+            font: { size: 11 }
+          }
+        }
+      }
+    }
+  });
+}
+
+document.addEventListener('DOMContentLoaded', loadChart);
+</script>
+{% endblock %}
+

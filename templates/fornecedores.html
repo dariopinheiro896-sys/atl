@@ -1,0 +1,108 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Fornecedores — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Fornecedores{% endblock %}
+
+{% block content %}
+<div class="row g-4 align-items-start">
+  <div class="col-lg-5">
+    <div class="card p-4 shadow-sm h-100">
+      <h5 class="mb-2 text-primary">Cadastro de Fornecedores</h5>
+      <p class="text-muted small mb-3">
+        Mantenha os dados dos fornecedores organizados para facilitar compras e negociações.
+      </p>
+      <form method="post" action="{{ url_for('add_fornecedor') }}">
+        <div class="mb-3">
+          <label class="form-label">Nome / Razão Social</label>
+          <input name="nome" class="form-control" required>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label">CNPJ</label>
+            <input name="cnpj"
+                   class="form-control"
+                   maxlength="16"
+                   required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Telefone</label>
+            <input name="telefone"
+                   class="form-control"
+                   maxlength="15"
+                   required>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">E-mail</label>
+          <input type="email" name="email" class="form-control" required>
+        </div>
+
+        <button class="btn btn-primary w-100">
+          <i class="bi bi-building-add me-1"></i>
+          Cadastrar Fornecedor
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card p-4 shadow-sm">
+      <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3 gap-2">
+        <div>
+          <h5 class="mb-1">Fornecedores Cadastrados</h5>
+          <p class="text-muted small mb-0">Visualize e edite os fornecedores da loja.</p>
+        </div>
+      </div>
+
+      {% if fornecedores %}
+      <div class="table-responsive table-sm">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Nome</th>
+              <th>Contato</th>
+              <th>CNPJ</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for f in fornecedores %}
+            <tr>
+              <td class="fw-semibold">{{ f.nome }}</td>
+              <td class="small">
+                <div>
+                  {% if f.telefone %}
+                    <i class="bi bi-telephone me-1"></i>{{ f.telefone }}
+                  {% else %}
+                    <span class="text-muted">Sem telefone</span>
+                  {% endif %}
+                </div>
+                <div class="text-muted">
+                  {% if f.email %}
+                    <i class="bi bi-envelope me-1"></i>{{ f.email }}
+                  {% endif %}
+                </div>
+              </td>
+              <td class="small">
+                {{ f.cnpj or '-' }}
+              </td>
+              <td class="text-end">
+                <a href="{{ url_for('editar_fornecedor', fornecedor_id=f.id) }}"
+                   class="btn btn-sm btn-outline-primary">
+                  <i class="bi bi-pencil"></i> Editar
+                </a>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-center text-muted mb-0">Nenhum fornecedor cadastrado.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+

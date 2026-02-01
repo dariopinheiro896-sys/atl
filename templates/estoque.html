@@ -1,0 +1,98 @@
+{% extends 'base_dashboard.html' %}
+{% block title %}Estoque — A.T.L Perfumaria{% endblock %}
+{% block page_title %}Estoque{% endblock %}
+{% block content %}
+
+<div class="card p-4 shadow-sm mb-4">
+  <h5 class="text-secondary mb-3">Adicionar Novo Produto</h5>
+  <form method="post" action="{{ url_for('add_produto') }}">
+    <div class="row g-3">
+      <div class="col-md-4">
+        <label class="form-label">Nome</label>
+        <input name="nome" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Preço (R$)</label>
+        <input type="number" step="0.01" name="preco" class="form-control" required>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Quantidade</label>
+        <input type="number" name="quantidade" class="form-control" required>
+      </div>
+      <div class="col-md-4 mt-3 mt-md-0">
+        <label class="form-label">Fornecedor (opcional)</label>
+        <select name="fornecedor_id" class="form-select">
+          <option value="">Selecione um fornecedor (opcional)</option>
+          {% for f in fornecedores %}
+            <option value="{{ f.id }}">{{ f.nome }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-12 mt-3">
+        <label class="form-label">Descrição (opcional)</label>
+        <textarea name="descricao" class="form-control" rows="2"></textarea>
+      </div>
+    </div>
+    <button class="btn btn-primary w-100 mt-3">Cadastrar Produto</button>
+  </form>
+</div>
+
+<div class="card p-4 shadow-sm">
+  <h5 class="text-secondary mb-3">Produtos Cadastrados</h5>
+  {% if produtos %}
+  <div class="table-responsive">
+    <table class="table table-striped align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Código</th>
+          <th>Nome</th>
+          <th>Descrição</th>
+          <th>Fornecedor</th>
+          <th>Preço (R$)</th>
+          <th>Quantidade</th>
+          <th>Estoque</th>
+          <th>Remover</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in produtos %}
+        <tr>
+          <td>{{ p.codigo }}</td>
+          <td>{{ p.nome }}</td>
+          <td>{{ p.descricao or '-' }}</td>
+          <td class="small">
+            {% if p.fornecedor %}
+              {{ p.fornecedor.nome }}
+            {% else %}
+              <span class="text-muted">Não vinculado</span>
+            {% endif %}
+          </td>
+          <td>{{ '%.2f'|format(p.preco) }}</td>
+          <td>{{ p.quantidade }}</td>
+          <td>
+            <form method="post" action="{{ url_for('ajustar_estoque', pid=p.id) }}" class="d-flex gap-1">
+              <input type="number" name="quantidade" min="1" class="form-control form-control-sm" style="max-width:90px">
+              <select name="operacao" class="form-select form-select-sm" style="max-width:110px">
+                <option value="adicionar">Adicionar</option>
+                <option value="remover">Remover</option>
+              </select>
+              <button class="btn btn-sm btn-outline-primary">OK</button>
+            </form>
+          </td>
+          <td>
+            <form method="post" action="{{ url_for('del_produto', pid=p.id) }}" onsubmit="return confirm('Remover este produto?')">
+              <button class="btn btn-sm btn-danger">Remover</button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-center text-muted">Nenhum produto cadastrado.</p>
+  {% endif %}
+</div>
+
+{% endblock %}
+
